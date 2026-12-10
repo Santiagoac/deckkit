@@ -2,7 +2,8 @@
 // engine (engine.html): keyboard, presentation mode, overview, story mode, and
 // slides that always fit the screen.
 //
-//   node build.mjs deck.json out.html
+//   node build.mjs deck.json out.html             a file that opens anywhere
+//   node build.mjs deck.json out.html --artifact  for the Artifact tool
 //
 // No dependencies: Node 18+ is enough.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -97,6 +98,16 @@ export function validate(deck) {
   return { errors, warnings };
 }
 
+/** The artifact host wraps the page in its own document, so for it the
+ *  file is the document's insides: no doctype, html, head or body tags. */
+export function asFragment(html) {
+  return html
+    .replace(/<!doctype html>\s*/i, '')
+    .replace(/<html[^>]*>\s*|<\/html>\s*/g, '')
+    .replace(/<head>\s*|<\/head>\s*|<body>\s*|<\/body>\s*/g, '')
+    .replace(/<meta charset="utf-8">\s*|<meta name="viewport"[^>]*>\s*/g, '');
+}
+
 export function render(deck, engine) {
   const slides = deck.slides.map((s, i, all) => {
     const bg = s.bg ?? DEFAULT_BG[s.type] ?? 'paper';
@@ -108,10 +119,12 @@ export function render(deck, engine) {
   }).join('\n');
 
   // Story by default: the link someone receives plays on its own. A ?story
-  // already in the URL wins, and Esc still leaves story mode.
+  // already in the URL wins, and Esc still leaves story mode. Set through
+  // window.__deckSearch rather than the URL, because an artifact viewer hands
+  // the page no query string and may refuse history.replaceState.
   const seconds = deck.story === false ? 0 : Math.min(30, Math.max(2, Number(deck.story) || 6));
   const boot = seconds
-    ? `(function(){try{var u=new URL(location.href);if(!u.searchParams.has('story')){u.searchParams.set('story','${seconds}');history.replaceState(null,'',u)}}catch(e){}})();`
+    ? `(function(){var q=new URLSearchParams(location.search);if(!q.has('story'))q.set('story','${seconds}');window.__deckSearch='?'+q.toString();})();`
     : '';
   const credit = deck.credit === false ? '<style>.slide__footer-logo{display:none}</style>' : '';
 
@@ -124,13 +137,16 @@ export function render(deck, engine) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [input, output] = process.argv.slice(2);
-  if (!input || !output) { console.error('usage: node build.mjs deck.json out.html'); process.exit(1); }
+  const args = process.argv.slice(2);
+  const artifact = args.includes('--artifact');
+  const [input, output] = args.filter((x) => x !== '--artifact');
+  if (!input || !output) { console.error('usage: node build.mjs deck.json out.html [--artifact]'); process.exit(1); }
   const deck = JSON.parse(readFileSync(input, 'utf8'));
   const { errors, warnings } = validate(deck);
   warnings.forEach((w) => console.warn(`⚠ ${w}`));
   if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
   const engine = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'engine.html'), 'utf8');
-  writeFileSync(output, render(deck, engine));
+  const html = render(deck, engine);
+  writeFileSync(output, artifact ? asFragment(html) : html);
   console.log(`✓ ${deck.slides.length} slides → ${output}`);
 }

@@ -97,9 +97,11 @@ node <carpeta-de-esta-skill>/build.mjs deck.json explicacion.html
 
 ## Entregar
 
-1. **Si tienes la herramienta Artifact:** publica `explicacion.html` como
-   artefacto (icono `slides`) y da el link. Es privado hasta que la persona lo
-   comparta.
+1. **Si tienes la herramienta Artifact:** construye con `--artifact`
+   (`node .../build.mjs deck.json explicacion.html --artifact`), publica ese
+   archivo como artefacto (icono `slides`, `description` de una frase) y da el
+   link. Es privado hasta que la persona lo comparta. Sin `--artifact` el
+   archivo trae su propio `<html>` y el artefacto lo envuelve dos veces.
 2. **Si no:** manda el archivo. Abre con doble clic en cualquier navegador.
 
 Al entregar, di en una línea cómo se usa: *"Avanza solo; toca a la derecha

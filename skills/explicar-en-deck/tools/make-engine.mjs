@@ -35,7 +35,11 @@ const css = [...html.matchAll(/<link rel="stylesheet" href="(\/_astro\/[^"]+\.cs
   .replace(/url\((\/assets\/[^)]+\.svg)\)/g, (_, p) => svg(p));
 
 const entry = html.match(/<script type="module" src="(\/_astro\/[^"]+\.js)"><\/script>/)[1];
-const js = execFileSync('npx', ['esbuild', join(dist, entry), '--bundle', '--format=iife', '--minify'], { encoding: 'utf8' });
+// Story mode is switched on by ?story=N. An artifact viewer passes no query
+// string to the page, so the runtime reads window.__deckSearch first, which
+// build.mjs sets from the deck's own "story" setting.
+const js = execFileSync('npx', ['esbuild', join(dist, entry), '--bundle', '--format=iife', '--minify'], { encoding: 'utf8' })
+  .replaceAll('location.search', '(window.__deckSearch??location.search)');
 
 const fonts = html.match(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com[^"]+)">/)[1];
 const tail = html.slice(html.indexOf('</main>') + '</main>'.length, html.indexOf('<script type="module"'));

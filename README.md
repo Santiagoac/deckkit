@@ -42,6 +42,21 @@ y cuéntanos en qué paso te atoraste.
 
 ---
 
+## Solo quiero explicar algo en slides
+
+Para eso no necesitas el template: usa la skill **Explicar en deck** en la app
+de Claude. Le pides *"explícame en deck cómo funciona X"* y te entrega un deck
+que avanza solo, como story, listo para mandar como link.
+
+1. Descarga [`explicar-en-deck.zip`](https://github.com/Santiagoac/deckkit/releases/download/explicar-en-deck-v1/explicar-en-deck.zip). No lo descomprimas.
+2. En Claude, **Configuración → Capacidades**: enciende *"Ejecución de código y creación de archivos"*.
+3. En la barra lateral abre **Plugins → Add → Upload plugin** y elige el ZIP.
+
+La skill vive en [`skills/explicar-en-deck`](skills/explicar-en-deck). En Claude
+Code, copia esa carpeta a `~/.claude/skills/`.
+
+---
+
 ## Quick start (technical)
 
 Prefer to drive it yourself, or want the copy to live on GitHub from day one?

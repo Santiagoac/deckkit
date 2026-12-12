@@ -6,7 +6,7 @@
 //   node build.mjs deck.json out.html --artifact  for the Artifact tool
 //
 // No dependencies: Node 18+ is enough.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -136,7 +136,10 @@ export function render(deck, engine) {
     .replace('{{BOOT}}', () => boot);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Compare real paths: through a symlink (macOS /tmp, a linked skills folder)
+// argv[1] and import.meta.url differ, and the build would silently do nothing.
+const invokedPath = process.argv[1] && realpathSync(process.argv[1]);
+if (invokedPath === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const artifact = args.includes('--artifact');
   const [input, output] = args.filter((x) => x !== '--artifact');

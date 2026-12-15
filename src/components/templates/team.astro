@@ -23,8 +23,6 @@ const persons = await getCollection('team');
 <style>
   .team { display: flex; flex-direction: column; gap: var(--sp-5); min-height: 0; }
   .team__title { text-align: center; }
-  /* Flex rather than grid: the roster changes, and an incomplete last row
-     should sit centered instead of hugging the left. */
   .team__grid {
     list-style: none; margin: 0; padding: 0; min-height: 0;
     display: flex; flex-wrap: wrap; justify-content: center;

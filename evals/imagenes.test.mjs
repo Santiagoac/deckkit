@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const slidesDir = join(root, 'src', 'content', 'slides');
 
-/** Every `visual:` declared across the deck, with the slide that declared it. */
 function visuals() {
   if (!existsSync(slidesDir)) return [];
   return readdirSync(slidesDir).filter((f) => f.endsWith('.mdx')).flatMap((file) => {
@@ -41,5 +40,3 @@ test('every image has alt text', () => {
   assert.deepEqual(mute, [], 'a deck is a link; someone will open it with a screen reader');
 });
 
-// Weight and shape budgets are judgement calls, so they are not here. See
-// evals/mine/ejemplo.test.mjs for a version you can set your own numbers on.

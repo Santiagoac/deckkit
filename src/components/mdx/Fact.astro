@@ -12,7 +12,6 @@ if (!fact) {
   );
 }
 
-// Expiry: the blocking eval lands in phase 2; for now we warn at build time.
 const expires = new Date(fact.data.reviewedOn);
 expires.setDate(expires.getDate() + fact.data.validForDays);
 if (expires < new Date()) {

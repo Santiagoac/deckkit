@@ -25,21 +25,14 @@ const TEMPLATES = {
   'logo-wall': logoWall, 'closing': closing,
 } as const;
 
-/** Vocabulary available inside .mdx files, with nothing to import. */
 const MDX_COMPONENTS = { Numbered, Bullet, List, Fact, Metric, Quote };
 
-/** Templates with a <slot />. The rest build themselves from the frontmatter or
- *  the canon, and children handed to them are dropped on the floor — so a body
- *  written under one of those is silently deleted, which is the one thing this
- *  repo exists to prevent. Keep in step with the templates themselves. */
 const RENDERS_BODY = new Set([
   'statement', 'numbered-split', 'pillar', 'metrics', 'product', 'closing',
 ]);
 
 export async function getStaticPaths() {
   const decks = await getCollection('decks', (r) => r.data.status === 'published');
-  // Routed by slug, not by filename: the file stays `contadores.yaml` so you can
-  // find it, while the URL carries a suffix nobody can guess from another deck.
   return decks.map((r) => ({ params: { deck: r.data.slug }, props: { deck: r } }));
 }
 

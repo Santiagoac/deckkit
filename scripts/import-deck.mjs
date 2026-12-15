@@ -1,6 +1,3 @@
-/** npm run import-deck -- <deck.pdf>                      -> reference/<deck>/{pages,text,slides}
- *  npm run import-deck -- <deck.pdf> --crop <page> <x> <y> <w> <h> <name>  -> public/assets/<name>.png
- *  Needs poppler (pdfinfo, pdftoppm, pdftotext). Coordinates are PDF points. */
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readdirSync, renameSync } from 'node:fs';
 import { join, dirname, basename, extname } from 'node:path';
@@ -26,7 +23,7 @@ const cropAt = args.indexOf('--crop');
 if (cropAt >= 0) {
   const [page, x, y, w, h, name] = args.slice(cropAt + 1, cropAt + 7);
   if (!name) { console.error('--crop needs: <page> <x> <y> <w> <h> <name>'); process.exit(2); }
-  const S = 3;  // 3x for retina screens
+  const S = 3;
   const dest = join(root, 'public', 'assets');
   mkdirSync(dest, { recursive: true });
   run('pdftoppm', ['-png', '-r', String(72 * S), '-f', page, '-l', page, '-x', String(x * S), '-y', String(y * S), '-W', String(w * S), '-H', String(h * S), pdf, join(dest, name)]);

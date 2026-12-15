@@ -19,7 +19,6 @@ const [first, ...rest] = etiqueta.split(' ');
     position: relative; padding: var(--sp-4) var(--sp-3);
     display: flex; flex-direction: column; gap: var(--sp-2);
   }
-  /* Corner marks framing each metric */
   .metric::before, .metric::after {
     content: ''; position: absolute; width: 24px; height: 24px;
     border-color: var(--accent-visible); border-style: solid;
@@ -37,8 +36,6 @@ const [first, ...rest] = etiqueta.split(' ');
   }
   .metric__value :global(.fact__value) { font-weight: 700; }
   @media (max-width: 720px) {
-    /* The box hugs its content so the marks frame the metric rather than the
-       screen width. `ch` is no use here: it measures the inherited font, not the number. */
     .metric { width: fit-content; min-width: min(100%, 240px); }
     .metric__value { white-space: nowrap; }
   }

@@ -1,9 +1,3 @@
-/** Generate or rotate a deck's URL.
- *
- *   npm run deck:slug -- "Contadores"          print a fresh slug
- *   npm run deck:slug -- --rotate contadores   revoke the current link, in place
- *   npm run deck:slug -- --check               list every deck and its URL
- */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,15 +18,11 @@ const deckFile = (name) => {
 
 const exit = (msg) => { console.error(msg); process.exit(1); };
 
-/** Rewrites the slug line in place, leaving the rest of the file untouched —
- *  comments and key order survive, which a YAML round-trip would not. */
 function writeSlug(path, slug) {
   const text = readFileSync(path, 'utf8');
   const line = `slug: ${slug}`;
   writeFileSync(path, /^slug:.*$/m.test(text)
     ? text.replace(/^slug:.*$/m, line)
-    // Put it under `audience:` if that exists, else at the top, so the file
-    // still reads name -> audience -> slug.
     : /^audience:.*$/m.test(text) ? text.replace(/^(audience:.*)$/m, `$1\n${line}`) : `${line}\n${text}`);
   return slug;
 }

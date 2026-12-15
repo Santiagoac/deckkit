@@ -26,8 +26,6 @@ test('unknown status names the step and the valid values', () => {
   assert.throws(() => summarize({ steps: { ...all('pending'), brand: 'nope' } }), /brand.*pending.*partial.*done/s);
 });
 
-// The index lists every deck WITH its URL, so leaving it open hands over the
-// unguessable links. The decision has to be made, not defaulted into.
 test('index access defaults to pending when the canon does not say', () => {
   assert.equal(summarize({ steps: {} }).indexAccess, 'pending');
 });

@@ -17,8 +17,6 @@ test('?story=N uses N', () => {
   assert.deepEqual(parseStory('?story=12'), { enabled: true, seconds: 12 });
 });
 
-// A typo must not produce a deck that flickers unwatchably or freezes for an
-// hour. Both ends are clamped rather than rejected: the link still works.
 test('a duration below the floor is clamped, not rejected', () => {
   assert.deepEqual(parseStory('?story=0'), { enabled: true, seconds: MIN_SECONDS });
   assert.deepEqual(parseStory('?story=0.1'), { enabled: true, seconds: MIN_SECONDS });

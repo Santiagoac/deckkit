@@ -2,8 +2,6 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { measureDeck, FIT_FLOOR, FIT_WARN, VIEWPORTS } from './lib/measure.mjs';
 
-/** Measured once for the whole file: launching a browser per assertion would
- *  turn a ten-second check into a minute of waiting nobody runs. */
 let decks = [];
 before(async () => { decks = await measureDeck(); }, { timeout: 180_000 });
 after(() => {
@@ -33,9 +31,6 @@ test('no slide is forced below the readable floor', () => {
 });
 
 test('both orientations were actually measured', () => {
-  // Empty means Chrome was absent and the check skipped itself, which it
-  // already said out loud. Asserting here would turn a missing tool into a
-  // failing deck.
   if (!decks.length) return;
   for (const d of decks) {
     assert.ok(d.slides.length > 0, `${d.deck} has slides`);
@@ -45,8 +40,6 @@ test('both orientations were actually measured', () => {
   }
 });
 
-// Two things drawn on top of each other is a defect in any deck, in any brand,
-// for any audience — no threshold to argue about, and nothing measured it.
 test('nothing is drawn on top of anything else', () => {
   const stacked = decks.flatMap((d) => d.slides)
     .filter((s) => s.overlaps.length)

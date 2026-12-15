@@ -1,4 +1,3 @@
-/** Color math for the canon build. No dependencies; WCAG 2.x formulas. */
 
 export function hexToRgb(hex) {
   let h = String(hex).trim().replace('#', '');
@@ -20,7 +19,6 @@ export function contrastRatio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** First candidate that reaches AA (4.5:1) on `bg`. Throws if none does. */
 export function pickForeground(bg, candidates) {
   let best = { hex: null, ratio: 0 };
   for (const hex of candidates) {

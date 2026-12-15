@@ -1,18 +1,7 @@
-// Turns a deck.json into one self-contained HTML file played by deckkit's
-// engine (engine.html): keyboard, presentation mode, overview, story mode, and
-// slides that always fit the screen.
-//
-//   node build.mjs deck.json out.html             a file that opens anywhere
-//   node build.mjs deck.json out.html --artifact  for the Artifact tool
-//
-// No dependencies: Node 18+ is enough.
 import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Astro scoped-style ids of the deckkit components this file emits. They
- *  come from the build engine.html was made from; make-engine.mjs refuses to
- *  regenerate it if one of them is gone. */
 export const CIDS = {
   slide: '5tozoqgj', statement: 'vitzrv2m', split: 'fbqea4b7', pillar: 'jaad2h5q',
   list: 'zpabmzwn', numbered: '7txrhtqe', bullet: 'msd5hd5m', quote: 'jbqbdnkr',
@@ -25,9 +14,6 @@ const LIMITS = { title: 90, body: 260, item: 70, items: 5 };
 
 const a = (k) => `data-astro-cid-${CIDS[k]}`;
 
-/** Text is escaped, then a short list of inline tags is let back in: enough to
- *  bold the turn of a title, link a source or break a long word, and nothing
- *  that could carry layout or script. */
 export function inline(s = '') {
   return String(s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -73,9 +59,6 @@ ${paras(s.body)}</div></div>`;
   },
 };
 
-/** Problems that make the file wrong stop the build; problems that only make
- *  a slide crowded are warnings, because the engine shrinks a crowded slide
- *  instead of breaking it, and the author is the one who should cut. */
 export function validate(deck) {
   const errors = [], warnings = [];
   if (!deck || !Array.isArray(deck.slides) || deck.slides.length === 0) errors.push('deck.slides must be a non-empty list');
@@ -98,8 +81,6 @@ export function validate(deck) {
   return { errors, warnings };
 }
 
-/** The artifact host wraps the page in its own document, so for it the
- *  file is the document's insides: no doctype, html, head or body tags. */
 export function asFragment(html) {
   return html
     .replace(/<!doctype html>\s*/i, '')
@@ -118,10 +99,6 @@ export function render(deck, engine) {
 </section>`;
   }).join('\n');
 
-  // Story by default: the link someone receives plays on its own. A ?story
-  // already in the URL wins, and Esc still leaves story mode. Set through
-  // window.__deckSearch rather than the URL, because an artifact viewer hands
-  // the page no query string and may refuse history.replaceState.
   const seconds = deck.story === false ? 0 : Math.min(30, Math.max(2, Number(deck.story) || 6));
   const boot = seconds
     ? `(function(){var q=new URLSearchParams(location.search);if(!q.has('story'))q.set('story','${seconds}');window.__deckSearch='?'+q.toString();})();`
@@ -136,8 +113,6 @@ export function render(deck, engine) {
     .replace('{{BOOT}}', () => boot);
 }
 
-// Compare real paths: through a symlink (macOS /tmp, a linked skills folder)
-// argv[1] and import.meta.url differ, and the build would silently do nothing.
 const invokedPath = process.argv[1] && realpathSync(process.argv[1]);
 if (invokedPath === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);

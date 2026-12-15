@@ -18,7 +18,6 @@ import colorsys
 import sys
 
 STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
-# Target lightness (HSL, 0-1) per step. Tuned to feel like Tailwind/Radix scales.
 LIGHTNESS = {
     50: 0.97, 100: 0.93, 200: 0.86, 300: 0.76, 400: 0.64,
     500: 0.52, 600: 0.42, 700: 0.34, 800: 0.27, 900: 0.21, 950: 0.13,
@@ -44,11 +43,9 @@ def make_scale(anchor_hex, anchor_step=500):
     anchor_l = LIGHTNESS[anchor_step]
     scale = {}
     for step in STEPS:
-        # Shift target lightness so the anchor step returns the exact input color
         weight = max(0.0, 1 - abs(step - anchor_step) / 450) ** 1.5
         target_l = LIGHTNESS[step] + (l - anchor_l) * weight
         target_l = max(0.04, min(0.98, target_l))
-        # Desaturate slightly at the extremes so 50/950 don't look neon or muddy
         edge = abs(step - 500) / 450
         target_s = s * (1 - 0.25 * edge ** 2)
         if step == anchor_step:

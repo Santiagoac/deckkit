@@ -15,11 +15,11 @@ test('reads the size out of a PNG header', () => {
 
 test('reads the size out of a JPEG start-of-frame', () => {
   const b = Buffer.from([
-    0xff, 0xd8,                          // SOI
-    0xff, 0xe0, 0x00, 0x04, 0x00, 0x00,  // APP0, length 4
-    0xff, 0xc0, 0x00, 0x11, 0x08,        // SOF0, length 17, precision
-    0x02, 0x58,                          // height 600
-    0x03, 0x20,                          // width 800
+    0xff, 0xd8,
+    0xff, 0xe0, 0x00, 0x04, 0x00, 0x00,
+    0xff, 0xc0, 0x00, 0x11, 0x08,
+    0x02, 0x58,
+    0x03, 0x20,
   ]);
   assert.deepEqual(readSize(b), { width: 800, height: 600 });
 });
@@ -34,15 +34,13 @@ test('the suggested ratio is loose enough for a photo, tight enough for a banner
   assert.ok(3200 / 180 > SUGGESTED.ratio, 'a 17:1 banner does not');
 });
 
-// The budgets belong to the caller now, which is the whole point of moving
-// them out of the template's evals.
 test('against() measures the numbers it is handed, not numbers of its own', async () => {
   const { writeFileSync, mkdtempSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { tmpdir } = await import('node:os');
 
   const file = join(mkdtempSync(join(tmpdir(), 'img-')), 'a.png');
-  writeFileSync(file, png(3200, 180));   // 17.8:1, tiny on disk
+  writeFileSync(file, png(3200, 180));
 
   assert.equal(against(file, { ratio: 20 }).length, 0, 'a loose budget passes it');
   assert.equal(against(file, { ratio: 4 }).length, 1, 'a tight one does not');

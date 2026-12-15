@@ -88,10 +88,6 @@ test('google-hosted fonts emit no @font-face', () => {
   assert.doesNotMatch(buildCss(canon), /@font-face/);
 });
 
-// Astro caches validated content in node_modules/.astro/data-store.json. Editing
-// canon/brand.yaml does not touch any .mdx file, so without this the store is
-// reused and every slide keeps validating against the PREVIOUS canon: rename an
-// accent and the build stays green while every slide references one that is gone.
 test('invalidateContentStore removes the Astro content store and reports it', () => {
   const root = mkdtempSync(join(tmpdir(), 'canon-store-'));
   const store = join(root, 'node_modules', '.astro', 'data-store.json');

@@ -1,9 +1,7 @@
-/** Loads and validates canon/brand.yaml. Shared by the token generator and the content schemas. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-/** `primary.950` -> '#12294C'. Raw hex passes through untouched. */
 export function resolveRef(palette, ref) {
   if (typeof ref === 'string' && ref.startsWith('#')) return ref;
   const [scale, step] = String(ref).split('.');
@@ -32,16 +30,7 @@ export function loadCanon(root) {
   };
 }
 
-/** The one <link> that loads every Google-hosted family the canon declares.
- *  Licensed families load from public/fonts/ via @font-face instead, so they
- *  are skipped here. Returns null when nothing is Google-hosted.
- *
- *  Lives here because every page that renders brand type needs it, and a page
- *  that forgets it falls back to a system font without any visible error —
- *  which is exactly what happened to the deck index. */
 export function googleFontsHref(canon) {
-  // display and body are commonly the same family at different weights, so
-  // merge by family or the URL asks Google for it twice.
   const byFamily = new Map();
   for (const f of Object.values(canon.typography)) {
     if (!f || typeof f !== 'object' || f.source !== 'google') continue;
@@ -54,10 +43,6 @@ export function googleFontsHref(canon) {
   return families.length ? `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap` : null;
 }
 
-/** The language the decks are written in, from canon/voice.yaml. Drives the
- *  <html lang> attribute and the handful of strings deckkit supplies itself.
- *  Defaults to English when voice.yaml is absent or silent — the onboarding
- *  asks for it, but the repo has to build before the onboarding has run. */
 export function loadLanguage(root) {
   try {
     const voice = parse(readFileSync(join(root, 'canon', 'voice.yaml'), 'utf8'));

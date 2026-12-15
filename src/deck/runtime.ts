@@ -1,4 +1,3 @@
-/** Deck runtime: navigation, modes and URL state. No dependencies. */
 import { parseStory } from '../../scripts/lib/story.mjs';
 
 type Mode = 'normal' | 'present' | 'overview' | 'story';
@@ -13,9 +12,6 @@ class Deck {
   private notes: HTMLElement | null;
   private showNotes: boolean;
 
-  /** Story mode. `timer` is the pending advance; `segments` are the bars at the
-   *  top, one per slide. `paused` survives across slides so holding a finger
-   *  down does not get undone by an advance that was already in flight. */
   private storySeconds = 0;
   private storyTimer = 0;
   private storyPaused = false;
@@ -58,8 +54,6 @@ class Deck {
     if (this.mode === 'story') this.startSlideTimer();
   }
 
-  /** One bar per slide, above the deck. This is the affordance that makes the
-   *  thing read as a story rather than as a deck that moves by itself. */
   private buildSegments() {
     const host = document.querySelector('.progress');
     if (!host) return;
@@ -75,8 +69,6 @@ class Deck {
     });
   }
 
-  /** Paints the bars: everything before the current slide full, everything
-   *  after empty, and the current one animating over its own duration. */
   private paintSegments() {
     this.segments.forEach((fill, i) => {
       fill.style.transition = 'none';
@@ -84,8 +76,6 @@ class Deck {
     });
     const current = this.segments[this.index];
     if (!current) return;
-    // Two frames: the browser has to see scaleX(0) painted before it will
-    // animate away from it. One frame is not reliably enough.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (this.mode !== 'story') return;
       const last = this.index === this.slides.length - 1;
@@ -104,8 +94,6 @@ class Deck {
   private startSlideTimer() {
     this.clearSlideTimer();
     if (this.mode !== 'story' || this.storyPaused) return;
-    // The last slide is the end. It holds, with its bar full, so a closing
-    // slide with a link stays on screen long enough to be used.
     if (this.index >= this.slides.length - 1) { this.paintSegments(); return; }
     this.paintSegments();
     this.storyTimer = window.setTimeout(() => this.next(), this.storySeconds * 1000);
@@ -118,7 +106,6 @@ class Deck {
     else delete this.deck.dataset.storyPaused;
     if (paused) {
       this.clearSlideTimer();
-      // Freeze the bar where it is instead of snapping it back.
       const fill = this.segments[this.index];
       if (fill) {
         const now = getComputedStyle(fill).transform;
@@ -131,19 +118,13 @@ class Deck {
   }
 
   private bindStory() {
-    // Hold to pause is the reflex everyone brings from Instagram, but it is
-    // invisible — the visible pause button lives in the controls bar, because
-    // content that advances on its own has to be stoppable (WCAG 2.2.2).
     const hold = (paused: boolean) => () => this.setPaused(paused);
     this.deck.addEventListener('pointerdown', hold(true));
     document.addEventListener('pointerup', hold(false));
     document.addEventListener('pointercancel', hold(false));
 
-    // Tap zones: right third forward, left third back.
     this.deck.addEventListener('click', (e) => {
       if (this.mode !== 'story') return;
-      // A closing slide's whole job is its link. A tap on it must open it,
-      // not advance past it.
       if ((e.target as HTMLElement)?.closest('a, button, input, [role="button"]')) return;
       const x = (e as PointerEvent).clientX / window.innerWidth;
       if (x > 0.66) this.next();
@@ -171,8 +152,6 @@ class Deck {
       this.slides[this.index]?.scrollIntoView({ behavior: 'smooth' });
     }
     this.render();
-    // Moving by hand restarts this slide's time. Otherwise tapping forward
-    // lands you on a slide that vanishes in whatever was left of the last one.
     if (this.mode === 'story' && this.index !== before) this.startSlideTimer();
   }
 
@@ -180,8 +159,6 @@ class Deck {
   prev() { this.ir(this.index - 1); }
 
   setMode(m: Mode) {
-    // Leaving story stops the clock. A timer still running behind the overview
-    // would advance the deck under someone who is reading the grid.
     if (this.mode === 'story' && m !== 'story') {
       this.clearSlideTimer();
       this.storyPaused = false;
@@ -243,9 +220,7 @@ class Deck {
     this.deck.addEventListener('touchend', (e) => {
       const dx = e.changedTouches[0].clientX - x0;
       const dy = e.changedTouches[0].clientY - y0;
-      // Only counts as a swipe if the gesture is clearly horizontal
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      // A swipe inside a horizontal carousel belongs to the carousel, not the deck
       if ((e.target as HTMLElement)?.closest?.('[data-scroll-h]')) return;
       dx < 0 ? this.next() : this.prev();
     }, { passive: true });
@@ -258,7 +233,6 @@ class Deck {
     document.querySelector('[data-action="present"]')?.addEventListener('click', () => this.toggleMode('present'));
   }
 
-  /** In normal mode the active slide is driven by scroll, not the keyboard. */
   private bindScroll() {
     const io = new IntersectionObserver((entries) => {
       if (this.mode !== 'normal') return;
@@ -271,7 +245,6 @@ class Deck {
     this.slides.forEach((s) => io.observe(s));
   }
 
-  /** In a meeting the controls get in the way. They fade on their own and return on mouse move. */
   private autoHideControls() {
     const controls = document.querySelector<HTMLElement>('.controls');
     if (!controls) return;
@@ -287,9 +260,6 @@ class Deck {
     wake();
   }
 
-  /** A slide always fits the screen. If the content does not, a global factor is
-   *  lowered until it does. The factor scales the tokens (type and spacing), not
-   *  the box, so text reflows and keeps using the full width. */
   private fit(slide: HTMLElement) {
     const MIN = 0.5;
     const fits = (f: number) => {
@@ -305,8 +275,6 @@ class Deck {
       if (fits(mid)) lo = mid; else hi = mid;
     }
     slide.style.setProperty('--fit', lo.toFixed(3));
-    // If even the minimum does not fit, the slide carries too much content:
-    // better to let it scroll than to make it illegible.
     slide.dataset.overflows = fits(lo) ? '' : 'si';
     if (slide.dataset.overflows === 'si') slide.style.setProperty('--fit', String(MIN));
   }
@@ -323,16 +291,12 @@ class Deck {
     };
     window.addEventListener('resize', refit, { passive: true });
     window.addEventListener('orientationchange', refit);
-    // Images change the height when they load: measure again
     this.deck.querySelectorAll('img').forEach((img) => {
       if (!img.complete) img.addEventListener('load', refit, { once: true });
     });
     document.fonts?.ready.then(refit);
   }
 
-  /** A link to another slide (#7) must work even when the page is already open. */
-  /** The top bar only appears when the cursor reaches the top edge.
-   *  During a presentation no chrome should be in sight. */
   private topBar() {
     const bar = document.querySelector<HTMLElement>('.topbar');
     if (!bar) return;
@@ -343,11 +307,9 @@ class Deck {
       else if (!bar.matches(':hover, :focus-within')) bar.removeAttribute('data-visible');
     }, { passive: true });
 
-    // With a keyboard there is no cursor: tabbing to the link shows the bar
     bar.addEventListener('focusin', () => bar.setAttribute('data-visible', ''));
     bar.addEventListener('focusout', () => bar.removeAttribute('data-visible'));
 
-    // On touch there is no hover: a tap on the top strip reveals it
     document.addEventListener('touchstart', (e) => {
       const y = e.touches[0]?.clientY ?? 999;
       if (y <= THRESHOLD) bar.setAttribute('data-visible', '');

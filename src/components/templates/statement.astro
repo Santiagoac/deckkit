@@ -16,9 +16,6 @@ const { background, accent, title, footer, notes, visual } = Astro.props;
 </Slide>
 <style>
   .statement { display: flex; flex-direction: column; gap: var(--sp-5); }
-  /* The supporting line under the claim. Sized from the type scale like every
-     other text component, so it shrinks with --fit and with the overview's
-     container units instead of sitting at the browser default. */
   .statement__body { font-size: var(--t-lead); line-height: 1.5; }
   .statement__body:empty { display: none; }
   .statement__body :global(p) { margin: 0; }

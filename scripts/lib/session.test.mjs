@@ -2,9 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { issue, verify, COOKIE, readCookie } from './session.mjs';
 
-// Obviously fake, and it has to stay that way. An earlier version of this file
-// used a real site's index password as the fixture; it went into a public repo
-// and had to be rotated. A test fixture is published the moment it is committed.
 const SECRET = 'not-a-real-password-fixture-only';
 
 test('a freshly issued token verifies', async () => {
@@ -65,7 +62,6 @@ test('readCookie finds the cookie among others, and tolerates a malformed header
   assert.equal(readCookie('', 'deck_index'), null);
   assert.equal(readCookie(undefined, 'deck_index'), null);
   assert.equal(readCookie('garbage;;;=;', 'deck_index'), null);
-  // A cookie whose NAME merely contains ours must not match.
   assert.equal(readCookie('not_deck_index=tok', 'deck_index'), null);
 });
 

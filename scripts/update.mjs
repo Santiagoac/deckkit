@@ -1,18 +1,3 @@
-/** Bring new deckkit features into a copy that has been made its own.
- *
- *   npm run update -- --check    what is new, changes nothing
- *   npm run update               bring it in
- *
- *  Safe by construction:
- *   - refuses to run with uncommitted work, so there is always something to
- *     go back to
- *   - tags the current commit first, so undo is one command and the script
- *     prints it
- *   - your canon, slides, company and assets are marked `merge=keep-mine` in
- *     .gitattributes, so a merge never touches them
- *   - runs the tests and the build afterwards, and if either fails it says how
- *     to undo rather than leaving a broken repo behind
- */
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,19 +14,15 @@ const gitQuiet = (...args) => {
 const say = (s = '') => console.log(s);
 const die = (s) => { console.error(`\n${s}\n`); process.exit(1); };
 
-// --- where does upstream live -----------------------------------------------
 const remotes = git('remote').split('\n').filter(Boolean);
 const urlOf = (r) => gitQuiet('remote', 'get-url', r).out.replace(/\.git$/, '');
 const canonical = UPSTREAM.replace(/\.git$/, '');
 
 if (remotes.includes('origin') && urlOf('origin') === canonical) {
-  // This IS deckkit, or a clone that still points at it. Nothing to link.
   die('This repo is deckkit itself. There is nothing upstream of it.');
 }
 
 if (!remotes.includes('upstream')) {
-  // A copy made with "Use this template", or a clone whose origin was
-  // repointed at the founder's own repo, has no link back here. Make one.
   git('remote', 'add', 'upstream', UPSTREAM);
   say(`Linked to deckkit (${UPSTREAM})`);
 } else if (urlOf('upstream') !== canonical) {
@@ -52,13 +33,10 @@ say('Checking for updates…');
 const fetched = gitQuiet('fetch', 'upstream', 'main');
 if (!fetched.ok) die(`Could not reach deckkit. Check your connection.\n\n${fetched.out}`);
 
-// --- what is new ------------------------------------------------------------
 const head = git('rev-parse', 'HEAD');
 const target = git('rev-parse', 'upstream/main');
 const shared = gitQuiet('merge-base', 'HEAD', 'upstream/main');
 
-// A template copy starts from a fresh commit and shares no history at all.
-// That is normal, not damage; the first merge has to be told so.
 const unrelated = !shared.ok;
 const range = unrelated ? 'upstream/main' : `${shared.out}..upstream/main`;
 const subjects = git('log', '--format=%s', '--no-merges', range).split('\n');
@@ -86,7 +64,6 @@ if (check) {
   process.exit(0);
 }
 
-// --- guard rails ------------------------------------------------------------
 if (git('status', '--porcelain')) {
   die('You have uncommitted changes. Commit them first, so there is something to go back to.');
 }
@@ -94,12 +71,9 @@ if (git('status', '--porcelain')) {
 const tag = `before-update-${Date.now()}`;
 git('tag', tag);
 
-// Marked in .gitattributes; the driver has to exist for those marks to mean
-// anything. `true` succeeds without writing, so the local side survives.
 git('config', 'merge.keep-mine.driver', 'true');
 git('config', 'merge.keep-mine.name', 'keep the local version of the founder\'s own files');
 
-// --- merge ------------------------------------------------------------------
 say('\nBringing them in…');
 const args = ['merge', 'upstream/main', '--no-edit'];
 if (unrelated) args.push('--allow-unrelated-histories');
@@ -116,7 +90,6 @@ if (!merged.ok) {
   );
 }
 
-// --- did it survive ---------------------------------------------------------
 say('Checking that everything still works…');
 const verify = gitQuiet('status', '--porcelain');
 let broken = null;

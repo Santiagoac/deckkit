@@ -11,9 +11,6 @@ export const STEPS = [
 ];
 const STATUSES = ['pending', 'partial', 'done'];
 
-/** Who may see `/`. It lists every deck WITH its URL, so an open index hands
- *  over the unguessable links — which makes this the setting the slug scheme
- *  rests on. Left `pending` on purpose: it is a decision, not a default. */
 export const INDEX_ACCESS = ['pending', 'password', 'public'];
 
 export function loadOnboarding(root) {
@@ -35,8 +32,6 @@ export function summarize(state) {
 
   const ready = steps.filter((s) => s.required).every((s) => s.status === 'done');
   const next = steps.find((s) => s.status !== 'done')?.id ?? null;
-  // An undecided index does not stop you writing slides — it stops you putting
-  // them somewhere anyone can find the rest of them.
   const readyToPublish = ready && indexAccess !== 'pending';
   return { steps, ready, next, indexAccess, readyToPublish };
 }

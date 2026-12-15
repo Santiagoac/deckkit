@@ -38,12 +38,8 @@ const decks = (await getCollection('decks')).sort((a, b) =>
                   <span class="tarjeta__nombre">{r.data.name}</span>
                   <span class="tarjeta__meta">{r.data.slides.length} {t.slideCount}</span>
                 </a>
-                {/* <details> so the panel opens and closes with no JS of its own.
-                    The script below only builds the URL and copies it. */}
                 <details class="share" data-slug={r.data.slug}>
                   <summary class="share__toggle">{t.share}</summary>
-                  {/* Only painted on a phone, where the panel is a sheet and
-                      needs something to tap to dismiss. */}
                   <div class="share__fondo" aria-hidden="true"></div>
                   <div class="share__panel">
                     <div class="share__modes" role="radiogroup" aria-label={t.share}>
@@ -53,8 +49,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
                     <div class="share__seconds" hidden>
                       <span class="share__label">{t.shareSeconds}</span>
                       <div class="share__opciones" role="radiogroup" aria-label={t.shareSeconds}>
-                        {/* 15 is for a deck someone reads rather than skims —
-                            a dense slide needs longer than a cover. */}
                         {[3, 5, 8, 15].map((s) => (
                           <label><input type="radio" name={`s-${r.data.slug}`} value={s} checked={s === 5} /> {s}s</label>
                         ))}
@@ -78,11 +72,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
     <style>
       body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); }
       .selector { max-width: 640px; margin: 0 auto; padding: var(--sp-10) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
-      /* Sized by HEIGHT, not width: this is a masthead, not a hero. A fixed
-         width assumed every logo is a wide wordmark — a square monogram at
-         width 220 rendered 220px tall and swallowed the page. Height plus
-         width:auto holds any proportion; max-width only guards a freakishly
-         wide lockup, and object-fit keeps it from squashing if it hits. */
       .selector__logo {
         display: block; height: 28px; width: auto;
         max-width: 240px; object-fit: contain; object-position: left;
@@ -104,7 +93,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
       .fila { display: flex; align-items: stretch; gap: var(--sp-2); }
       .fila .tarjeta { flex: 1; }
       .share { position: relative; }
-      /* Inert until the mobile query gives it a box. */
       .share__fondo { display: none; }
       @media (max-width: 560px) { .share[open] .share__fondo { display: block; } }
       .share__toggle {
@@ -137,8 +125,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
         color: color-mix(in srgb, var(--ink) 55%, var(--paper));
       }
       .share__seconds { display: flex; flex-direction: column; gap: 6px; }
-      /* An author `display` beats the UA rule behind [hidden], so without this
-         the seconds stay on screen while Normal is selected. */
       .share__seconds[hidden] { display: none; }
       .share__url {
         width: 100%; box-sizing: border-box;
@@ -153,10 +139,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
         font-family: var(--font-body); font-size: 0.875rem; font-weight: 600;
       }
       @media (max-width: 560px) {
-        /* The button stays on the row, beside the deck — wrapping it to a
-           second full-width row made every deck look like two things. A
-           popover pinned to it would be cramped, so the options arrive as a
-           sheet from the bottom, which is where a phone expects them. */
         .share__toggle { padding: 0 var(--sp-3); }
 
         .share__panel {
@@ -168,8 +150,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
           box-shadow: 0 -8px 32px color-mix(in srgb, var(--ink) 20%, transparent);
           animation: sube-sheet 220ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
         }
-        /* The grab handle every bottom sheet has. Decoration, but its absence
-           is what makes a fixed panel read as a bug. */
         .share__panel::before {
           content: ''; width: 36px; height: 4px; border-radius: 2px;
           margin: calc(var(--sp-2) * -1) auto var(--sp-1);
@@ -198,7 +178,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
 
       const paneles = document.querySelectorAll<HTMLDetailsElement>('.share');
 
-      // Two sheets open at once is never what anyone meant.
       paneles.forEach((p) => p.addEventListener('toggle', () => {
         if (p.open) paneles.forEach((o) => { if (o !== p) o.removeAttribute('open'); });
       }));
@@ -222,16 +201,12 @@ const decks = (await getCollection('decks')).sort((a, b) =>
         const refresh = () => {
           const { mode, seconds: s } = read();
           seconds.hidden = mode !== 'story';
-          // Absolute, because the point of this field is to be pasted somewhere
-          // else — a relative path would be useless in an email.
           field.value = buildShareUrl(new URL(`/${slug}`, location.origin).toString(), { mode, seconds: s });
         };
 
         panel.addEventListener('change', refresh);
         refresh();
 
-        // A <details> stays open until its own summary is clicked again, which
-        // is wrong for a sheet: on a phone you dismiss by tapping away from it.
         panel.querySelector('.share__fondo')!.addEventListener('click', () => {
           panel.removeAttribute('open');
         });
@@ -240,8 +215,6 @@ const decks = (await getCollection('decks')).sort((a, b) =>
           try {
             await navigator.clipboard.writeText(field.value);
           } catch {
-            // No clipboard permission, or an insecure origin. Select it so the
-            // person can copy by hand instead of getting nothing.
             field.focus(); field.select();
             return;
           }

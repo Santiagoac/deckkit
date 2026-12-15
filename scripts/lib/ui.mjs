@@ -1,14 +1,3 @@
-/** The handful of words deckkit itself says.
- *
- *  Everything a founder writes lives in `canon/` and their slides. These are the
- *  strings the tool supplies: the index, the password screen, the draft tag. A
- *  Mexican founder showing a deck to a client should not hit "Pick the deck for
- *  the room you're walking into" on the way in.
- *
- *  Driven by `language` in canon/voice.yaml, which the onboarding already asks
- *  for. Two languages because two are honestly maintained; an unknown one falls
- *  back to English rather than shipping blanks.
- */
 
 export const LANGUAGES = ['en', 'es'];
 
@@ -55,7 +44,6 @@ const STRINGS = {
   },
 };
 
-/** `es-MX` and `ES` both mean Spanish. Anything unknown means English. */
 export function normalizeLanguage(language) {
   const base = String(language ?? '').toLowerCase().split('-')[0];
   return LANGUAGES.includes(base) ? base : 'en';

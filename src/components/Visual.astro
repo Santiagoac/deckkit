@@ -1,6 +1,5 @@
 ---
 
-// Register your own product mockups here: { MyMockup } from './mockups/MyMockup.astro'
 const MOCKUPS: Record<string, (props: Record<string, unknown>) => unknown> = {};
 
 interface Props {
@@ -24,14 +23,11 @@ const Mockup = visual?.type === 'mockup'
 {Mockup && <div class="visual visual--mockup"><Mockup /></div>}
 <style>
   .visual { display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; }
-  /* A mockup does not float centered: it fills the panel */
   .visual--mockup { place-items: stretch; }
   .visual :global(img) { max-height: 100%; width: auto; object-fit: contain; }
   .visual--bleed :global(img) { width: 100%; max-height: none; }
   @media (max-width: 720px) {
-    /* Bleed: at 375px every trimmed margin is height the image gains. */
     .visual { margin-inline: calc(var(--sp-3) * -1); }
-    /* A mockup touching the screen edge looks broken; a photo does not. */
     .visual--mockup { margin-inline: 0; }
     .visual :global(img) { max-height: 100%; width: 100%; object-fit: contain; }
   }

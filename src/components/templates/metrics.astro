@@ -15,8 +15,6 @@ const logos = (await getCollection('logos')).filter((l) => l.data.group === 'cus
 </Slide>
 <style>
   .metrics { display: flex; flex-direction: column; gap: var(--sp-10); justify-content: center; }
-  /* As many equal columns as there are metrics: two split 50/50 instead of
-     filling two thirds of a three-column grid and leaving a hole. */
   .metrics__row {
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-6);
   }

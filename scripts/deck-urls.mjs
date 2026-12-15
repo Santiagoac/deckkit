@@ -1,14 +1,3 @@
-/** Prints where each deck actually lives.
- *
- *  `astro dev` announces one URL, the root — which is the index, behind a
- *  password in production and never the thing you wanted to look at. A deck
- *  lives at its slug, and a slug has a random suffix nobody is going to guess
- *  from the deck's name. So print them.
- *
- *  Runs before `dev` and after `build`. Silent when there are no decks yet,
- *  because saying nothing is better than saying "0 decks" to someone who has
- *  not written one on purpose.
- */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

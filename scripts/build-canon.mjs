@@ -1,7 +1,3 @@
-/** canon/brand.yaml -> src/styles/tokens.generated.css
- *  Palette custom properties, spacing scale, global chrome tokens, and one class
- *  per background and per accent carrying the semantic variables the templates
- *  use. Fails the build when text would not reach WCAG AA. */
 import { writeFileSync, readFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +11,6 @@ const sortedSteps = (steps) => Object.keys(steps).map(Number).sort((a, b) => a -
 const lightest = (steps) => steps[sortedSteps(steps)[0]];
 const darkest = (steps) => steps[sortedSteps(steps).at(-1)];
 
-/** Extremes of every scale. The background's own scale goes first. */
 function foregroundCandidates(palette, preferScale) {
   const ext = (steps) => (sortedSteps(steps).length ? [lightest(steps), darkest(steps)] : []);
   const own = palette[preferScale] ? ext(palette[preferScale]) : [];
@@ -23,7 +18,6 @@ function foregroundCandidates(palette, preferScale) {
   return [...new Set([...own, ...rest])];
 }
 
-/** Global chrome tokens for controls, progress bar, top bar. */
 function chromeTokens(palette, accents) {
   const neutral = palette.neutral ?? Object.values(palette)
     .sort((a, b) => relativeLuminance(darkest(a)) - relativeLuminance(darkest(b)))[0];
@@ -57,7 +51,6 @@ export function buildCss(canon) {
   L.push(`  --font-mono: ${fontStack(typography.mono, 'ui-monospace, monospace')};`);
   L.push('}');
 
-  // Licensed fonts live in public/fonts/ (gitignored) and need @font-face; Google fonts arrive by <link>.
   for (const role of ['display', 'body', 'mono']) {
     const f = typography[role];
     if (f?.source !== 'local') continue;
@@ -82,7 +75,6 @@ export function buildCss(canon) {
     L.push(`.bg-${name} {`, `  --bg: ${bg};`);
 
     if (isLight && b.fg === 'auto') {
-      // Light background: text takes the section accent. Every accent must read on it.
       for (const [an, a] of Object.entries(accents)) {
         const strong = resolveRef(palette, a.strong);
         const ratio = contrastRatio(strong, bg);
@@ -107,8 +99,6 @@ export function buildCss(canon) {
   return L.join('\n') + '\n';
 }
 
-/** A text wordmark used until the founder drops in a real logo. Transparent
- *  canvas, brand name only — never something that could pass for a real mark. */
 export function placeholderLogo(name, ink) {
   const safe = String(name).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   const width = Math.max(120, safe.length * 34 + 24);
@@ -116,7 +106,6 @@ export function placeholderLogo(name, ink) {
     `<text x="12" y="46" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-0.5" fill="${ink}">${safe}</text></svg>\n`;
 }
 
-/** Writes canon.logo.dark / .light only when those files do not exist yet. */
 export function ensurePlaceholderLogos(canon, root) {
   const chrome = chromeTokens(canon.palette, canon.accents);
   const created = [];
@@ -131,12 +120,6 @@ export function ensurePlaceholderLogos(canon, root) {
   return created;
 }
 
-/** Astro keeps validated content in node_modules/.astro/data-store.json. Editing
- *  canon/brand.yaml touches no .mdx file, so the store is reused and slides keep
- *  validating against the PREVIOUS canon — rename an accent and the build stays
- *  green while every slide points at one that no longer exists. Clearing the
- *  store forces the closed lists in src/content.config.ts to be applied again.
- *  Returns whether there was a store to clear. */
 export function invalidateContentStore(root) {
   const store = join(root, 'node_modules', '.astro', 'data-store.json');
   if (!existsSync(store)) return false;
@@ -155,8 +138,6 @@ if (runningAsScript) {
   writeFileSync(out, css);
   console.log(`canon -> ${out}`);
 
-  // Only when the canon actually moved: any change that renames a background or
-  // an accent changes this CSS, and the slides have to face the new closed lists.
   if (previous !== css && invalidateContentStore(root))
     console.log('canon changed -> cleared the Astro content cache so slides revalidate');
   const made = ensurePlaceholderLogos(canon, root);

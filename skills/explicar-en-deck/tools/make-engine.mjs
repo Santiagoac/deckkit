@@ -1,13 +1,3 @@
-// Maintainers only. Regenerates ../engine.html from a deckkit build, so the
-// skill plays decks with the same engine as deckkit itself: same CSS, same
-// runtime, same story mode.
-//
-//   node skills/explicar-en-deck/tools/make-engine.mjs <dist-dir> <deck-slug>
-//
-// The deck at <deck-slug> must use every component build.mjs emits
-// (statement, numbered-split, pillar, closing, List, Numbered, Bullet, Quote),
-// otherwise Astro leaves their CSS out of the bundle. The script fails if a
-// scoped-style id build.mjs relies on is missing from that page.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,9 +25,6 @@ const css = [...html.matchAll(/<link rel="stylesheet" href="(\/_astro\/[^"]+\.cs
   .replace(/url\((\/assets\/[^)]+\.svg)\)/g, (_, p) => svg(p));
 
 const entry = html.match(/<script type="module" src="(\/_astro\/[^"]+\.js)"><\/script>/)[1];
-// Story mode is switched on by ?story=N. An artifact viewer passes no query
-// string to the page, so the runtime reads window.__deckSearch first, which
-// build.mjs sets from the deck's own "story" setting.
 const js = execFileSync('npx', ['esbuild', join(dist, entry), '--bundle', '--format=iife', '--minify'], { encoding: 'utf8' })
   .replaceAll('location.search', '(window.__deckSearch??location.search)');
 

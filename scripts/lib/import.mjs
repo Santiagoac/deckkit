@@ -10,15 +10,12 @@ export function whichSync(name) {
   return r.status === 0 ? r.stdout.trim() : null;
 }
 
-/** Names from `names` that are not on PATH. */
 export function detectTools(names, which = whichSync) {
   return names.filter((n) => !which(n));
 }
 
 const yamlString = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-/** One page of extracted text -> one slide draft. Heuristic on purpose: the
- *  founder reviews every draft with the skill before it enters src/content. */
 export function draftFromPageText(text, n, { deck, background, accent }) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const title = lines[0] && lines[0].length <= 120 ? lines[0] : `Slide ${n}`;

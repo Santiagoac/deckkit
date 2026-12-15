@@ -8,7 +8,6 @@ export function loadFacts(root) {
   return Array.isArray(data) ? data : [];
 }
 
-/** Facts whose reviewedOn + validForDays is before `today`. */
 export function expiredFacts(facts, today = new Date()) {
   const out = [];
   for (const f of facts) {

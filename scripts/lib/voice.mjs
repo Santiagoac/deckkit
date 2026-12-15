@@ -9,8 +9,6 @@ export function loadVoice(root) {
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Banned terms present in `text`. Non-strict terms are ignored inside <Quote>…</Quote>
- *  and everywhere when the slide is customerVoice: those are the customer's words. */
 export function findBannedTerms(text, banned = [], { customerVoice = false } = {}) {
   const withoutQuotes = text.replace(/<Quote[\s\S]*?<\/Quote>/gi, ' ');
   const hits = [];

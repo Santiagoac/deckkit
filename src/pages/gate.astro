@@ -1,16 +1,4 @@
 ---
-/** The password screen for the deck index.
- *
- *  Served by netlify/edge-functions/protect-index.js, which fetches this page
- *  and returns it in place of `/` when there is no valid session. It lives here
- *  rather than as a string inside the edge function so that the brand comes
- *  from canon/brand.yaml like everything else — a colour typed into a JS file
- *  is exactly what this repo refuses everywhere else.
- *
- *  The edge function flips `data-error` to show the wrong-password message. It
- *  is rendered in the markup either way so the function only has to swap one
- *  attribute, never build HTML.
- */
 import '../styles/tokens.generated.css';
 import '../styles/base.css';
 import { loadCanon, googleFontsHref, loadLanguage } from '../../scripts/lib/canon.mjs';
@@ -21,8 +9,6 @@ const fontsHref = googleFontsHref(canon);
 const lang = normalizeLanguage(loadLanguage(process.cwd()));
 const t2 = uiStrings(lang);
 const background = Object.entries(canon.backgrounds)
-  // The darkest declared background, so the gate matches the decks rather than
-  // the light index behind it. Falls back to whatever exists.
   .find(([, b]) => b.logo === 'light')?.[0] ?? Object.keys(canon.backgrounds)[0];
 const accent = Object.keys(canon.accents)[0];
 ---
@@ -99,8 +85,6 @@ const accent = Object.keys(canon.accents)[0];
         outline: 2px solid var(--accent-visible); outline-offset: 2px;
         border-color: var(--accent-visible);
       }
-      /* Present in the markup either way: the edge function swaps one
-         attribute instead of assembling HTML. */
       .gate__error {
         margin: 0; font-size: 0.875rem; color: var(--accent-visible);
       }

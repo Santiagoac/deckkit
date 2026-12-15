@@ -5,9 +5,6 @@ import { loadCanon, resolveRef, googleFontsHref } from './canon.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-// Asserts the contract, not the demo canon's values. Pinning name === 'Acme' and
-// spacingBase === 8 made the suite fail the moment onboarding wrote a real
-// brand.yaml — the template broke on its own intended use.
 test('loadCanon reads the repo brand.yaml', () => {
   const c = loadCanon(root);
   assert.ok(c.name.length > 0, 'canon declares a brand name');
@@ -28,8 +25,6 @@ test('resolveRef names the missing reference', () => {
   assert.throws(() => resolveRef({ primary: {} }, 'primary.500'), /primary\.500/);
 });
 
-// A page that forgets this link falls back to a system font with no visible
-// error. That is how the deck index shipped entirely off-brand.
 test('googleFontsHref asks for every google family and its weights', () => {
   const href = googleFontsHref({ typography: {
     display: { family: 'Plus Jakarta Sans', source: 'google', weights: [600, 800] },
@@ -54,8 +49,6 @@ test('googleFontsHref returns null when nothing is google-hosted', () => {
   assert.equal(googleFontsHref({ typography: { display: { family: 'Graphik', source: 'local' } } }), null);
 });
 
-// display and body are often the same family with different weights. Asking
-// for it twice in one URL is a sloppy request; merge the weights instead.
 test('googleFontsHref asks for a shared family once, with the union of weights', () => {
   const href = googleFontsHref({ typography: {
     display: { family: 'Inter', source: 'google', weights: [400, 500, 700] },

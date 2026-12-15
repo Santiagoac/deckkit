@@ -26,8 +26,6 @@ const { background, accent, title, eyebrow, footer, notes, visual } = Astro.prop
     font-family: var(--font-mono); font-weight: 400; color: var(--fg); opacity: 0.45;
   }
   @media (max-width: 720px) {
-    /* The number beside it leaves the title a ~200px column. Above it, the title
-       uses the full 375px and drops from three lines to two. */
     .pillar__title { grid-template-columns: 1fr; gap: 0; }
     .pillar__n { font-size: var(--t-numero); line-height: 1.1; }
   }

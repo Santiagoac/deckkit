@@ -33,8 +33,6 @@ const { background, accent, title, footer, notes, visual } = Astro.props;
     display: grid; place-items: center;
   }
   @media (max-width: 900px) {
-    /* The panel hugs the mockup instead of stretching: no dead color block.
-       If it still does not fit, the slide's auto-fit lowers the scale. */
     .product {
       grid-template-columns: 1fr;
       grid-template-rows: auto auto;
@@ -43,7 +41,6 @@ const { background, accent, title, footer, notes, visual } = Astro.props;
     .product__panel { padding: var(--sp-3); height: auto; min-height: 0; }
   }
   @media (max-width: 720px) {
-    /* Full-bleed panel: at 375px the side margins are lost height */
     .product__panel {
       margin-inline: calc(var(--sp-3) * -1);
       border-radius: 12px 12px 12px 0;
